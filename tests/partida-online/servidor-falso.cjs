@@ -188,7 +188,7 @@ function crearServidor({ reloj, banco, jugadores, turnos, semilla, semillaServid
       const preg = q && q.player === a.p_user && !q.closed && q.cierra > ahora() ? q.repartida : null;
       const pend = S.pendiente[a.p_user] ?? preg;
       if (pend != null) { if (Math.max(act, pend) > ahora() - 60000) return err("Ese jugador sigue activo"); }
-      else if (act > ahora() - 180000) return err("Ese jugador no tiene ninguna acción pendiente");
+      else if (act > ahora() - 90000) return err("Ese jugador no tiene ninguna acción pendiente");
       abandono(a.p_user); return ok(null);
     },
     heartbeat(u) {

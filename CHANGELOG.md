@@ -1,5 +1,9 @@
 # Cambios
 
+## v2 en desarrollo · inactividad · 2026-11-29
+
+- Partida online: sin ninguna acción pendiente, el rival puede «Reclamar victoria» por inactividad a los 90 s (antes, 180 s). Con una acción pendiente no cambia: aviso a los 60 s y derrota a los 65 s. Migración `20261130120000_inactividad_90s.sql` aplicada en patrullan2-dev (`private.cfg_segundos_bloqueo()` = 90) y `BLOQUEO_MS` = 90000 en `online/partida.js`.
+
 ## v2 en desarrollo · revancha y 3d · 2026-11-27
 
 - Revancha: «Otra partida» en el final de una partida online pide la revancha (`request_rematch`). Si el rival aún no la ha pedido, «Esperando a tu rival…» (la petición vale 2 minutos; al caducar, «La revancha ha caducado»); cuando la piden los dos, empieza una partida nueva entre ellos. «Jugar en local» para irse al modo local (el rival ve el aviso de siempre). Máximo de 3 partidas activas.

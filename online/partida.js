@@ -19,7 +19,7 @@
 
   const LATIDO_MS = 15000, SONDEO_MS = 3000, SIN_SENAL_MS = 60000, INACTIVO_MS = 60000;
   const MARCA_MS = 10000;          // mark_activity como mucho cada 10 s
-  const BLOQUEO_MS = 180000;       // sin nada pendiente, el rival solo puede reclamar a los 180 s (como claim_inactivity)
+  const BLOQUEO_MS = 90000;        // sin nada pendiente, el rival solo puede reclamar a los 90 s (como claim_inactivity)
   const AVISO_S = 5;               // cuenta atrás «Vas a perder por inactividad en 5…»
   const GLOBALES = ["abandono", "fin"];
 
@@ -231,7 +231,7 @@
       try {
         if (rival && cfg.alEstado) {
           const silencio = R.ahora() - Date.parse(rival.last_heartbeat);
-          // mismas reglas que claim_inactivity: con algo pendiente, 60 s; sin nada pendiente, 180 s
+          // mismas reglas que claim_inactivity: con algo pendiente, 60 s; sin nada pendiente, 90 s
           const act = rival.ultima_actividad_at ? Math.max(Date.parse(rival.ultima_actividad_at), st.ultimaRival) : null;
           const pend = rival.pendiente_desde ? Date.parse(rival.pendiente_desde) : null;
           const ref = act == null ? null : pend != null ? Math.max(act, pend) : act;

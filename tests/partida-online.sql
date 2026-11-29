@@ -195,7 +195,8 @@ reset role;
 
 -- ─────────────────────────────── 8. inactividad (migración 20261126120000_inactividad.sql, versión A)
 -- El móvil declara si su pantalla espera algo suyo (pendiente_desde); una pregunta abierta suya también cuenta.
--- Con algo pendiente se reclama a los 60 s sin actividad; sin nada pendiente, solo a los 180 s (umbral de seguridad).
+-- Con algo pendiente se reclama a los 60 s sin actividad; sin nada pendiente, solo a los 90 s (umbral de seguridad;
+-- antes 180 s, migración 20261130120000_inactividad_90s.sql).
 create function pg_temp.partida() returns uuid language plpgsql as $$
 declare r record; begin
   execute 'set local role authenticated';
@@ -269,11 +270,13 @@ do $$ declare m uuid; v text; f record; begin
   if (select status || '/' || finish_reason || '/' || winner_id from public.matches where id = m) <> 'finished/forfeit/00000000-0000-0000-0000-0000000000e2' then
     raise exception 'FALLO g) no gana el rival';
   end if;
-  -- h) sin pendiente, a los 181 s → se reclama (umbral de seguridad contra bloqueos)
+  -- h) sin pendiente, a los 89 s → todavía no; a los 91 s → se reclama (umbral de seguridad contra bloqueos)
   m := pg_temp.partida();
-  perform pg_temp.fijar(m, 181, null); v := pg_temp.reclamar(m);
-  if v <> 'reclamada' or (select finish_reason from public.matches where id = m) <> 'forfeit' then raise exception 'FALLO h) sin pendiente a los 181 s: %', v; end if;
-  perform pg_temp.ok('inactividad: pendiente a los 61 s se reclama (gana el rival); sin pendiente, a los 181 s también');
+  perform pg_temp.fijar(m, 89, null); v := pg_temp.reclamar(m);
+  if v <> 'Ese jugador no tiene ninguna acción pendiente' then raise exception 'FALLO h) sin pendiente a los 89 s: %', v; end if;
+  perform pg_temp.fijar(m, 91, null); v := pg_temp.reclamar(m);
+  if v <> 'reclamada' or (select finish_reason from public.matches where id = m) <> 'forfeit' then raise exception 'FALLO h) sin pendiente a los 91 s: %', v; end if;
+  perform pg_temp.ok('inactividad: pendiente a los 61 s se reclama (gana el rival); sin pendiente, a los 89 s no y a los 91 s sí');
 end $$;
 
 -- 3d (migración 20261128120000_marcador.sql): el final reparte puntos, monedas y logros una sola vez; disputed no.
