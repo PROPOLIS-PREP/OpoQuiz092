@@ -1,5 +1,5 @@
 // Recibe una impugnación de pregunta desde el juego Patrullan2, la guarda en public.impugnaciones
-// y la envía por correo con Resend.
+// y la envía por correo (Make + Gmail, o Resend). correo_estado = 'enviado' solo cuando se confirma el envío.
 // Es pública (el juego no tiene usuarios): se protege con validación, un campo trampa y límites por hora.
 // Desplegada en App PROPOLIS con verify_jwt = false.
 //
@@ -72,8 +72,9 @@ Deno.serve(async (req) => {
   const { data, error } = await db.from("impugnaciones").insert(fila).select("id").single();
   if (error) { console.error("insert", error); return json({ ok: false, error: "no se pudo guardar" }, 500); }
 
-  // correo
-  let correo = false;
+  // correo: correo_estado = 'enviado' solo cuando se CONFIRMA el envío (no cuando Make recibe la petición).
+  // 'pendiente' si Make la dejó en cola («Accepted») y Resend no pudo; 'error' si todo falló.
+  let estado: "pendiente" | "enviado" | "error" = "pendiente", mensajeId: string | null = null, makeFallo = false;
   const L = "ABCD";
   const lineas = opciones.map((o, i) => `${L[i]}) ${o}${i === fila.correcta ? "   ← correcta según el juego" : ""}${i === fila.marcada && i !== fila.correcta ? "   ← marcada" : ""}`);
   const cuerpo = `Motivo de la impugnación:\n${motivo}\n\n— Datos de la pregunta —\nId: ${pregunta_id}\nBloque: ${fila.bloque ?? "?"} · Nivel ${fila.nivel ?? "?"}\n\n${fila.enunciado ?? ""}\n\n${lineas.join("\n")}\n\n` +
@@ -81,36 +82,60 @@ Deno.serve(async (req) => {
   const asunto = `Impugnación de pregunta ${pregunta_id}`;
 
   // Opción A: Make (escenario con Gmail). MAKE_WEBHOOK_URL = URL del webhook; el correo sale de la propia cuenta de Gmail.
+  // El escenario termina con un «Webhook response» que, ya enviado el correo, devuelve
+  // {"enviado": true, "id": <id de la impugnación>, "mensaje": <id del mensaje de Gmail>}. Solo eso cuenta como enviado.
+  // Si el escenario está parado, Make deja la petición en cola y responde «Accepted»: queda pendiente.
+  // Tiempo máximo 6 s, para no pasar de los 9 s que espera el juego.
   const make = Deno.env.get("MAKE_WEBHOOK_URL");
   if (make) {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 6000);
     try {
       const r = await fetch(make, {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ para: Deno.env.get("IMPUGNAR_A") || "oposicionesmunicipal@gmail.com", asunto, html: `<pre style="font-family:system-ui,sans-serif;white-space:pre-wrap;font-size:14px">${esc(cuerpo)}</pre>` }),
+        method: "POST", headers: { "Content-Type": "application/json" }, signal: ctl.signal,
+        body: JSON.stringify({ id: data.id, para: Deno.env.get("IMPUGNAR_A") || "oposicionesmunicipal@gmail.com", asunto, html: `<pre style="font-family:system-ui,sans-serif;white-space:pre-wrap;font-size:14px">${esc(cuerpo)}</pre>` }),
       });
-      correo = r.ok;
-      if (!r.ok) console.error("make", r.status, await r.text());
-    } catch (e) { console.error("make", e); }
-    if (correo) await db.from("impugnaciones").update({ correo_enviado: true }).eq("id", data.id);
+      const txt = await r.text();
+      let j: { enviado?: unknown; id?: unknown; mensaje?: unknown } | null = null;
+      try { j = JSON.parse(txt); } catch { /* «Accepted» u otro texto: no es la confirmación */ }
+      if (r.ok && j && j.enviado === true && Number(j.id) === data.id) {
+        estado = "enviado"; mensajeId = typeof j.mensaje === "string" && j.mensaje ? j.mensaje.slice(0, 200) : null;
+      } else if (r.ok) {
+        console.warn("make sin confirmación (en cola o sin «Webhook response»)", r.status, txt.slice(0, 200));
+      } else { makeFallo = true; console.error("make", r.status, txt.slice(0, 500)); }
+    } catch (e) { makeFallo = true; console.error("make", e); } finally { clearTimeout(t); }
   }
 
-  // Opción B: Resend (sin ella ni Make, la impugnación solo se guarda)
+  // Opción B: Resend, si Make no ha confirmado el envío (sin Make ni Resend, la impugnación solo se guarda).
+  // Ojo: si Make la dejó en cola, al reactivar el escenario saldrá también por Make (correo duplicado).
   const clave = Deno.env.get("RESEND_API_KEY");
-  if (!correo && clave) {
-    const r = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${clave}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        from: `Patrullan2 <${Deno.env.get("IMPUGNAR_DE") || "onboarding@resend.dev"}>`,
-        to: [Deno.env.get("IMPUGNAR_A") || "oposicionesmunicipal@gmail.com"],
-        subject: `Impugnación de pregunta ${pregunta_id}`,
-        text: cuerpo,
-        html: `<pre style="font-family:system-ui,sans-serif;white-space:pre-wrap;font-size:14px">${esc(cuerpo)}</pre>`,
-      }),
-    });
-    correo = r.ok;
-    if (!r.ok) console.error("resend", r.status, await r.text());
-    else await db.from("impugnaciones").update({ correo_enviado: true }).eq("id", data.id);
+  let resendFallo = false;
+  if (estado !== "enviado" && clave) {
+    try {
+      const r = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${clave}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          from: `Patrullan2 <${Deno.env.get("IMPUGNAR_DE") || "onboarding@resend.dev"}>`,
+          to: [Deno.env.get("IMPUGNAR_A") || "oposicionesmunicipal@gmail.com"],
+          subject: asunto,
+          text: cuerpo,
+          html: `<pre style="font-family:system-ui,sans-serif;white-space:pre-wrap;font-size:14px">${esc(cuerpo)}</pre>`,
+        }),
+      });
+      const txt = await r.text();
+      if (r.ok) {
+        estado = "enviado";
+        try { const j = JSON.parse(txt); mensajeId = typeof j.id === "string" ? j.id.slice(0, 200) : null; } catch { mensajeId = null; }
+      } else { resendFallo = true; console.error("resend", r.status, txt.slice(0, 500)); }
+    } catch (e) { resendFallo = true; console.error("resend", e); }
   }
-  return json({ ok: true, id: data.id, correo });
+
+  // error: lo que se intentó falló y nada quedó en cola; pendiente: Make la tiene en cola o no hay proveedor
+  if (estado !== "enviado" && (makeFallo || !make) && (resendFallo || !clave) && (make || clave)) estado = "error";
+  const cambios = estado === "enviado"
+    ? { correo_estado: "enviado", correo_enviado: true, correo_mensaje_id: mensajeId, correo_enviado_at: new Date().toISOString() }
+    : { correo_estado: estado };
+  const { error: errEstado } = await db.from("impugnaciones").update(cambios).eq("id", data.id);
+  if (errEstado) console.error("estado del correo", errEstado);
+  return json({ ok: true, id: data.id, correo: estado === "enviado" });
 });

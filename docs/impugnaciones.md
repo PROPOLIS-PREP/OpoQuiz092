@@ -11,7 +11,7 @@ Tras responder una pregunta, el jugador puede pulsar **«⚑ Impugnar pregunta»
 El código está en el repositorio:
 
 - Función: `supabase/functions/impugnar/index.ts`. Está desplegada sin verificación de JWT porque el juego no tiene usuarios, y se protege sola.
-- Tabla: `supabase/migrations/20261121000000_crear_impugnaciones.sql`.
+- Tabla: `supabase/migrations/20261121000000_crear_impugnaciones.sql` y `20261130140000_impugnaciones_correo_estado.sql` (estado real del correo; preparada, pendiente de aplicar).
 - Botón y envío en el juego: busca `IMPUGNAR_URL` en `index.html`.
 
 ## Protección
@@ -29,7 +29,24 @@ La función avisa a un webhook de Make y un escenario envía el correo desde la 
 
 1. En Make hay un webhook «Patrullan2 - impugnaciones» y un escenario que lo recibe y envía el correo con Gmail. Requiere conectar la cuenta de Gmail en Make.
 2. En Supabase: **App PROPOLIS → Edge Functions → Secrets → Add new secret**: `MAKE_WEBHOOK_URL` = la URL del webhook (empieza por `https://hook.eu1.make.com/`).
-3. Listo. Si Make falla y existe `RESEND_API_KEY`, se intenta con Resend.
+3. El escenario termina con un módulo **«Webhook response»** que, después de enviar el correo con Gmail, responde `{"enviado": true, "id": <id de la impugnación>, "mensaje": <id del mensaje de Gmail>}`. La función manda el `id` en la petición y espera esa respuesta (como mucho 6 s).
+4. Si Make no confirma el envío y existe `RESEND_API_KEY`, se intenta con Resend.
+
+### Estado del correo (`correo_estado`)
+
+- `enviado`: Make confirmó el envío con Gmail (`correo_mensaje_id` = id del mensaje) o Resend lo aceptó (`correo_mensaje_id` = id del envío). `correo_enviado_at` guarda cuándo.
+- `pendiente`: guardada, pero el envío no está confirmado. Pasa, por ejemplo, si el escenario de Make está parado: Make deja la petición en su cola y responde solo «Accepted». Al reactivar el escenario, el correo sale, pero la tabla no se entera: hay que revisarlo a mano.
+- `error`: falló el envío y no quedó en ninguna cola.
+- `prueba`: impugnación de prueba, no se envía (las n.º 1 a 4).
+
+`correo_enviado` se mantiene por compatibilidad (true cuando `correo_estado = 'enviado'`). Hasta el 30/11/2026 significaba solo «Make recibió la petición»: por eso las n.º 7 y 8 figuraron como enviadas mientras el escenario estaba parado (salieron el 29/11 al reactivarlo).
+
+Correos sin confirmar:
+
+```sql
+select id, creada, pregunta_id, correo_estado from impugnaciones
+where correo_estado in ('pendiente', 'error') order by creada;
+```
 
 ## Alternativa: Resend (no se usa ahora)
 
