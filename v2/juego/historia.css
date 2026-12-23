@@ -1,0 +1,93 @@
+/* Operación Horizonte. El selector usa las tipografías y los relieves del cuartel. */
+#s-inicio #sel-local .historia-abrir {
+  display:flex;align-items:center;justify-content:center;gap:4px;
+  color:#112956;border:2px solid #fff4ad;
+  background:linear-gradient(#fff5b0,#ffcc3b 54%,#ed9715);
+  box-shadow:0 3px 0 #7a460e,0 0 0 2px #092553,inset 0 2px 0 #fff8cc;
+}
+#s-historia {max-width:510px;margin:auto;padding-top:5px;text-align:center}
+.h-cab {display:flex;align-items:center;justify-content:space-between;color:#fff;gap:6px;padding:0 3px;
+  text-shadow:0 2px 2px #021331,0 0 7px #031735}
+.h-cab button {font:bold 32px/.7 var(--body);color:#082957}
+.h-cab small,.h-escena small,.h-cuerpo {font-weight:1000;font-size:12px;letter-spacing:.09em;text-transform:uppercase}
+.h-cab small {color:#ffe7a7}
+.h-cab strong {font:17px var(--display);padding:4px 7px;border-radius:10px;background:#082957;color:#ffe9a2;border:1px solid #e8ba56}
+.h-cab h2 {margin:0;font:800 clamp(22px,6.3vw,34px)/1.1 var(--display);
+  paint-order:stroke fill;-webkit-text-stroke:4px #071e49}
+.h-ruta {position:relative;display:flex;justify-content:space-between;margin:16px 3px 19px;isolation:isolate}
+.h-ruta::before {content:"";position:absolute;inset:calc(50% - 5px) 7% auto;height:9px;
+  border:2px solid #102955;border-radius:9px;background:repeating-linear-gradient(90deg,#ffdf94 0 5px,#173561 5px 10px) center/100% 2px no-repeat,#173561;z-index:-1}
+.h-paso {position:relative;width:clamp(40px,11vw,49px);aspect-ratio:1;border-radius:50%;font:21px var(--display);
+  border:2px solid #bbd0ea;background:linear-gradient(#55709b,#1a2e52);color:#fff;
+  box-shadow:0 0 0 2px #082957,0 5px 0 #061938,inset 0 2px 2px #fff5}
+.h-paso i {position:absolute;bottom:-6px;right:-4px;display:grid;place-items:center;width:20px;height:20px;
+  border-radius:50%;background:#102849;color:#dce7ff;font:900 13px var(--body)}
+.h-paso.abierto {background:linear-gradient(#2db5ff,#0651be)}
+.h-paso.hecho {background:linear-gradient(#64da54,#04713c)}
+.h-paso.hecho i {color:#ffe491}
+.h-paso[aria-current="step"] {background:linear-gradient(#fff495,#f7a30c);color:#082957;border-color:#fff8bc;
+  box-shadow:0 0 0 2px #c87b0a,0 0 0 4px #ffe4a0,0 5px 0 2px #061838}
+#s-historia .h-ficha {overflow:hidden;padding:0;margin-bottom:12px}
+.h-escena {position:relative;padding:11px 6px 0;background:radial-gradient(ellipse at 50% 70%,#2b649c,#132f59 75%,#061938);
+  border-bottom:3px solid #eab243;color:white;isolation:isolate}
+.h-escena::before {content:"";position:absolute;inset:0;z-index:-1;opacity:.28;
+  background:repeating-conic-gradient(from 6deg at 50% 65%,#a7d8ff20 0 10deg,transparent 10deg 20deg)}
+.h-escena small {color:var(--nivel)}
+.h-escena h3 {font:800 clamp(26px,5vw,32px)/1.1 var(--display);margin:2px 0;text-shadow:0 3px 0 #071c40}
+.h-mapa {height:clamp(148px,21dvh,222px);padding:4px 2px 9px}
+.h-mapa svg {display:block;width:100%;height:100%;filter:drop-shadow(0 6px 2px #04122677)}
+.h-datos {background:#081d41a6;margin:0 -6px;font-size:13px;font-weight:900;padding:6px}
+.h-datos span {color:var(--nivel);font-size:11px;margin:0 5px}
+.h-orden {padding:12px clamp(12px,4vw,25px) 16px}
+.h-orden p {margin:0;font-size:15px;line-height:1.28;text-wrap:pretty}
+.h-cuerpo {font-size:11px;letter-spacing:.045em;margin:12px 0 5px;color:#245684}
+.h-orden .seg {margin-bottom:9px}
+.h-orden .h-niveles {font-size:13px;color:#344968}
+.h-recompensa {display:flex;align-items:center;justify-content:center;gap:8px;
+  margin:8px auto;padding:6px 0;border-top:1px solid #ddbd8a;font-size:14px;line-height:1.25}
+.h-recompensa b {font-weight:1000}
+.h-recompensa span {display:block;color:#734409}
+.h-recompensa img {object-fit:contain}
+.h-jugar {width:100%;min-height:47px;font-size:21px}
+.h-jugar:disabled {font:900 15px var(--body);opacity:1}
+#s-historia .nota {margin:0 5px;font-size:13px;text-align:center;text-wrap:balance}
+.h-consejos {text-align:left;font-size:14px;line-height:1.33;margin-top:8px}
+.h-consejos>div {display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-top:1px solid #d5c9b9}
+.h-consejos svg {flex:none}
+.h-consejos p {margin:0}
+.h-consejos b {display:block;font:800 16px var(--display);margin-bottom:2px;color:#174e94}
+.partida-historia.en-juego #pruebas-anuncios,.partida-historia.en-fin #pruebas-anuncios,
+body:has(#s-historia:not(.oculto)) #pruebas-anuncios {display:none}
+.partida-historia .jug .nom {font-weight:800}
+.partida-historia .visor.tablero-pn .casilla {width:126px;height:90px;border-radius:13px}
+.partida-historia #ronda {font-weight:800}
+#historia-mision {position:absolute;z-index:5;pointer-events:none;left:var(--margen);top:calc(54px + env(safe-area-inset-top));
+  color:#112956;font-size:12px;line-height:1.2;font-weight:800}
+#historia-mision b {display:block;font:800 17px/1.1 var(--display)}
+.partida-historia #preg-texto,.partida-historia #preg-ops .op,.partida-historia #preg-result .dato {white-space:pre-line}
+.partida-historia #velo-preg.doble #preg-texto {font-size:16px;line-height:1.3}
+.partida-historia #velo-preg.doble .op {font-size:14px;padding:8px}
+.partida-historia #premios {grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+.partida-historia #premios>div {font-size:14px;padding:10px 6px;align-content:center}
+#historia-fin {text-align:center;margin:10px auto 16px}
+#historia-fin p {color:white;text-shadow:0 1px 3px #03173c;text-wrap:balance}
+@media (max-width:760px) {
+  #historia-mision {top:calc(145px + env(safe-area-inset-top));max-width:calc(100% - 155px)}
+  #historia-mision b {font-size:clamp(14px,4vw,16px)}
+  .partida-historia #alarma-wrap:not(:empty) {margin-top:54px}
+  .partida-historia .visor-btns {flex-direction:row;top:calc(145px + env(safe-area-inset-top))}
+}
+@media (max-width:365px) {
+  #s-inicio .historia-abrir svg {display:none}
+  .h-cab h2 {font-size:20px}
+  .h-paso {width:36px}
+  .h-orden p {font-size:14px}
+  .h-cab small,.h-escena small {font-size:10px}
+  .partida-historia .ronda-chip {font-size:13px;padding:6px;gap:4px}
+}
+@media (max-height:740px) {
+  .h-mapa {height:138px}
+  .h-orden {padding-top:8px}
+  .h-orden p {font-size:13px}
+  .h-cuerpo,.h-recompensa {margin-top:7px}
+}

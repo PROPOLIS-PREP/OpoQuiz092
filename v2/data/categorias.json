@@ -1,0 +1,8 @@
+[
+  { "clave": "legislativo", "nombre": "Legislativo", "ico": "libro",    "color": "var(--cas-legislativo)"},
+  { "clave": "policial",    "nombre": "Policial",    "ico": "sirena",   "color": "var(--cas-policial)" },
+  { "clave": "trafico",     "nombre": "Tráfico",     "ico": "semaforo", "color": "var(--cas-trafico)" },
+  { "clave": "penal",       "nombre": "Penal",       "ico": "juzgado",  "color": "var(--cas-penal)" },
+  { "clave": "ordenanzas",  "nombre": "Ordenanzas",  "ico": "jefatura", "color": "var(--cas-ordenanzas)" },
+  { "clave": "social",      "nombre": "Social",      "ico": "social",   "color": "var(--cas-social)" }
+]

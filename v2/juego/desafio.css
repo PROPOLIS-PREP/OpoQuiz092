@@ -1,0 +1,166 @@
+/* La perspectiva, el zoom y el arrastre se heredan del plano del tablero. */
+#ini-pilas {
+  position:absolute; left:50%; top:50%; display:flex; gap:9px;
+  pointer-events:none; transform-origin:center; color:var(--tinta);
+  transform:translate(-50%,-50%) translateZ(7px) translate(var(--x),var(--y)) rotateZ(var(--giro,0deg));
+}
+.ini-municipal {--x:-323px;--y:323px;--giro:45deg;--ancho:86px}
+.ini-guardia_civil {--x:-337px;--y:24px;--ancho:68px}
+.ini-policia_nacional {--x:-174px;--y:-205px;--ancho:72px}
+#ini-pilas>button {pointer-events:auto;cursor:pointer;padding:0}
+#ini-pilas>button,.ini-vuelo {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  text-align:center; width:var(--ancho); height:calc(var(--ancho)*1.38);
+  border-radius:10px; border:4px solid #102651; background:#fff6db; color:#102651;
+  box-shadow:0 3px #fff,0 6px #102651,0 10px 8px #08163066;
+  font:900 13px/1.05 system-ui; overflow:hidden;
+}
+#ini-mazo:not(.vacia),.ini-vuelo:not(.frente) {
+  color:white; background:repeating-linear-gradient(45deg,#183c72 0 5px,#1c4884 5px 9px);
+  outline:3px solid #ffcd5c; outline-offset:-6px;
+}
+.ini-insignia {
+  font:900 24px/1.4 var(--display); background:#ffce57; color:#102651;
+  width:36px; border-radius:6px 6px 22px 22px;
+}
+#ini-mazo b {font:900 32px/1.1 system-ui}
+#ini-pilas .vacia {background:#12305bcc;color:white;border:3px dashed #fff8cc;box-shadow:none;font-size:12px}
+.ini-vuelo {position:fixed;top:0;left:0;--ancho:74px;pointer-events:none;z-index:90;will-change:transform}
+#iniciativa:empty,#ini-otras:empty,#ini-propia:empty,#ini-lados:empty{display:none}
+.en-desafio .j-pie:has(#iniciativa:not(:empty)) #btn-accion {animation:none}
+.en-desafio .pista-visor,.en-desafio #pruebas-anuncios {display:none}
+.en-desafio #carta-pie {flex-wrap:wrap}
+.en-desafio #carta-pie button {white-space:normal}
+#iniciativa {align-self:center;display:flex;align-items:center;justify-content:center;gap:8px;max-width:100%;
+  color:#112956;background:#fff6dd;border:2px solid #122852;border-radius:12px;padding:3px 7px;text-align:center;
+  font:800 12px/1.2 system-ui}
+#iniciativa span{max-width:165px}
+.ini-mensaje{padding:5px}
+.ini-abrir,.ini-jugar,.ini-descartar,.ini-cancelar,.ini-objetivos button {
+  min-height:42px;border:2px solid #102955;border-radius:10px;font:900 14px/1.15 system-ui;
+  color:#112852;background:white;padding:6px 12px;cursor:pointer;touch-action:manipulation;
+}
+.ini-abrir,.ini-jugar {background:linear-gradient(#1b70c3,#123c80);color:#fff;box-shadow:0 2px #0e244c;white-space:nowrap}
+.ini-descartar {color:#932920}
+.ini-cancelar {border-color:transparent;background:transparent}
+/* El diseño de la carta ya incluye título, nivel y texto: solo se ajusta a su hueco en 3:4. */
+.ini-arte {position:relative;display:block;width:100%;height:100%;min-width:0;min-height:0;
+  pointer-events:none;filter:drop-shadow(0 2px 2px #0c193666)}
+.ini-arte img {display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#ini-pila:not(.vacia),.ini-vuelo.frente {border:none;background:none;overflow:visible;box-shadow:none}
+.ini-carta {aspect-ratio:3/4;width:auto;flex:none}
+.ini-carta,.ini-elegir button {padding:0;background:none;border:none;position:relative;cursor:pointer;
+  border-radius:9px;min-width:0;touch-action:manipulation;user-select:none;-webkit-touch-callout:none}
+.ini-carta:focus-visible,.ini-elegir button:focus-visible{outline:3px solid #ffbc00;outline-offset:3px}
+.ini-origen {opacity:.25}
+.ini-grupo {color:#fff;min-width:0;pointer-events:auto;text-align:center}
+.ini-grupo header {display:flex;align-items:center;justify-content:center;gap:5px;
+  background:#102954;box-shadow:0 1px 0 #fff8;border-radius:12px;font:900 12px/1.4 system-ui;
+  padding:1px 7px;width:fit-content;max-width:100%;margin:0 auto 5px;overflow:hidden;white-space:nowrap}
+.ini-grupo header i,.ini-objetivos i {width:11px;height:11px;background:var(--jugador);border-radius:50%;flex:none;box-shadow:0 0 0 1px #112748}
+.de-turno header{background:#ffcf53;color:#0b2559;box-shadow:0 0 0 2px #112954}
+.ini-cartas {display:flex;justify-content:center;align-items:stretch;gap:5px}
+.ini-sin {color:#102954;font-size:11px;text-align:center;font-weight:900}
+#ini-otras {display:flex;gap:6px;justify-content:center;margin:8px auto 2px;max-width:510px}
+#ini-otras .ini-grupo {flex:0 1 112px}
+#ini-otras .ini-cartas {gap:2px}
+#ini-otras .ini-carta {width:31%;max-height:clamp(40px,13vw,60px)}
+#ini-otras header {margin-bottom:3px;font-size:10px}
+#ini-propia {align-self:center;width:min(100%,410px)}
+#ini-propia .ini-grupo {display:flex;align-items:center;justify-content:center}
+#ini-propia header {display:none}
+#ini-propia .ini-cartas {width:100%}
+#ini-propia .ini-carta {height:clamp(72px,13dvh,112px)}
+#ini-lados {position:absolute;inset:calc(148px + env(safe-area-inset-top)) 14px 194px;z-index:6;pointer-events:none;
+  display:grid;grid-template-columns:repeat(2,clamp(176px,20vw,274px));justify-content:space-between;
+  align-content:space-around;row-gap:6px}
+#ini-lados .ini-carta {width:31%;max-height:min(17dvh,150px)}
+#ini-lados .ini-grupo {align-self:center}
+#ini-lados:has(.ini-grupo:nth-child(5)) .ini-carta {max-height:clamp(52px,calc((100dvh - 445px)/3),132px)}
+#ini-lados:has(.ini-grupo:nth-child(5)) header {font-size:11px}
+#ini-lados .ini-grupo:only-child {grid-column:1}
+#ini-lados .ini-grupo header {font-size:13px}
+.en-desafio:has(.ini-abrir) .ini-grupo.de-turno button {touch-action:none;cursor:grab}
+.en-desafio:has(.ini-abrir) .de-turno button:hover {transform:translateY(-3px)}
+.en-desafio:has(#ini-lados:not(:empty)) .esquinas {width:50%;align-self:center}
+#ini-dialogo {width:min(94vw,410px);max-width:94vw;max-height:92dvh;border:3px solid #0e2956;border-radius:20px;
+  color:#112852;background:var(--crema);padding:0;margin:auto;box-shadow:0 6px #0d2554;overscroll-behavior:contain}
+#ini-dialogo::backdrop {background:#0b204c88}
+#ini-dialogo article {padding:14px;display:grid;gap:9px;text-align:center}
+#ini-dialogo h2 {font:22px/1.15 var(--display);margin:0}
+#ini-dialogo p {font:750 14px/1.35 system-ui;margin:0}
+#ini-dialogo p b {display:block;margin-bottom:6px}
+.ini-detalle {display:flex;align-items:center;gap:16px;text-align:left}
+.ini-detalle>div {width:44%;aspect-ratio:3/4;flex:none;margin-bottom:5px}
+.ini-elegir {display:flex;justify-content:center;gap:9px}
+.ini-elegir button {width:31%;aspect-ratio:3/4}
+.ini-razon {padding:8px;background:#ffe2ae;color:#7a2c03;border-radius:9px}
+.ini-objetivos {display:grid;gap:6px}
+.ini-objetivos button {display:flex;align-items:center;gap:8px;text-align:left}
+.ini-objetivos small {margin-left:auto;text-align:right;font-size:12px}
+#ini-dialogo button:disabled {background:#dce1ea;color:#495569;box-shadow:none;border-color:#939daf;cursor:default}
+#ini-fantasma,#ini-destino {position:fixed;pointer-events:none;z-index:46}
+#ini-fantasma {top:0;left:0;width:96px;height:128px;will-change:transform}
+#ini-destino {transform:translate(-50%,-50%);width:clamp(170px,37vw,315px);height:clamp(135px,23dvh,190px);
+  display:flex;justify-content:center;align-items:flex-start;color:white;font:18px var(--display);
+  border-radius:25px;border:3px dashed #ffe49a;padding:9px;background:#0d2f68cf}
+#ini-destino.dentro {background:#155c48d9;border:4px solid #aafccc}
+@media(min-width:920px) and (min-height:600px){
+  .en-desafio .visor-btns{top:calc(8px + env(safe-area-inset-top) + 52px);flex-direction:row}
+}
+@media(max-width:919px),(max-height:599px){
+  .en-desafio .visor-btns{top:calc(50% - 65px);right:4px}
+  .en-desafio .visor-btns .ico {width:30px;height:30px}
+  .en-desafio .j-pie{gap:5px}
+  .en-desafio:has(#ini-otras:not(:empty)) .visor-btns {top:calc(50% - 57px)}
+}
+@media(max-height:700px) {
+  #ini-otras .ini-carta {max-height:40px}
+  #ini-propia .ini-carta {height:64px}
+  .en-desafio .j-pie{gap:4px}
+  #iniciativa span{font-size:10px}
+  .ini-abrir {min-height:34px}
+  .ini-detalle>div {width:34%}
+}
+@media(prefers-reduced-motion:reduce){.ini-vuelo{display:none}}
+/* Desafío online (juego/desafio-online-ui.js): misma mesa que en local; del rival solo dorsos y número. */
+.dol-dorso {display:flex;align-items:center;justify-content:center;border-radius:8px;border:3px solid #102651;
+  color:white;background:repeating-linear-gradient(45deg,#183c72 0 5px,#1c4884 5px 9px);outline:2px solid #ffcd5c;outline-offset:-5px;
+  box-shadow:0 2px 3px #08163066;cursor:default}
+.dol-dorso .ini-insignia {font-size:15px;width:22px}
+#ini-propia .dol-dorso,#ini-propia .dol-grupo .ini-carta {height:clamp(72px,13dvh,112px)}
+#carta-pie .dol-boton {display:flex;align-items:center;gap:8px;text-align:left;min-height:52px}
+.dol-mini {display:block;flex:none;width:34px;aspect-ratio:3/4}
+.dol-punto {width:11px;height:11px;border-radius:50%;flex:none;box-shadow:0 0 0 1px #112748}
+.dol-detalle {width:min(44%,150px);aspect-ratio:3/4;margin:2px auto 6px}
+@media(max-height:700px){#ini-propia .dol-grupo .ini-carta{height:64px}.dol-mini{width:26px}}
+
+/* Iniciativa online integrada en el pie del tablero. */
+.dol-eligiendo #ini-propia .ini-carta {touch-action:none;cursor:grab}
+.dol-eligiendo #ini-propia .ini-carta.dol-elegida {outline:3px solid #ffbc00;outline-offset:2px;transform:translateY(-3px)}
+.dol-eligiendo #iniciativa {flex-wrap:wrap;width:min(100%,510px);gap:4px;padding:3px 5px}
+.dol-tray-label{font-size:clamp(10px,2.7vw,12px);max-width:100%!important;text-align:center;flex:0 0 100%;line-height:1.1}
+.dol-tray-btn{min-height:44px;background:white;color:#112852;border:2px solid #102955;border-radius:8px;font:800 12px/1.1 system-ui;padding:4px 7px;cursor:pointer;flex:0 1 auto}
+.dol-tray-btn:focus-visible{outline:3px solid #ffbc00;outline-offset:2px}
+.dol-tray-btn:disabled{opacity:.5;cursor:default}
+.dol-destinatario{background:linear-gradient(#1b70c3,#123c80);color:#fff}
+.dol-descartar{color:#932920}
+@media(max-width:480px){.dol-tray-btn{flex:1 1 0;min-width:0;overflow-wrap:anywhere}.dol-eligiendo #iniciativa{gap:3px}.dol-eligiendo #ini-propia .ini-carta{height:clamp(60px,12dvh,100px)}}
+
+/* Detalle de carta a petición: mismo diseño de diálogo que Iniciativa local. */
+#dol-dialogo{width:min(94vw,410px);max-width:94vw;max-height:92dvh;border:3px solid #0e2956;border-radius:20px;color:#112852;background:var(--crema);padding:0;margin:auto;box-shadow:0 6px #0d2554;overscroll-behavior:contain}
+#dol-dialogo::backdrop{background:#0b204c88}
+#dol-dialogo article{padding:14px;display:grid;gap:9px;text-align:center}
+#dol-dialogo h2{font:22px/1.15 var(--display);margin:0}
+#dol-dialogo p{font:750 14px/1.35 system-ui;margin:0}
+.dol-modal-arte{margin:auto;width:min(64vw,220px);height:min(44dvh,294px);aspect-ratio:3/4}
+.dol-modal-arte .ini-arte img{object-fit:contain}
+.dol-modal-botones{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
+.dol-modal-botones button{min-height:44px;flex:1 1 43%;font-size:14px}
+@media(max-height:500px){#dol-dialogo article{padding:8px;gap:5px}.dol-modal-arte{height:30dvh}}
+
+/* Altura idéntica con la pista inicial y con los destinos: no cambia el zoom al seleccionar. */
+.dol-eligiendo #iniciativa{box-sizing:border-box;height:52px;min-height:52px;max-height:52px;padding:3px 5px;flex-wrap:nowrap;align-items:center;gap:3px}
+.dol-eligiendo #iniciativa:not(:has(button)) .dol-tray-label{flex:1 1 auto}
+.dol-eligiendo #iniciativa:has(button) .dol-tray-label{position:absolute;width:1px;height:1px;max-width:1px!important;overflow:hidden;clip-path:inset(50%);white-space:nowrap;flex:none}
+.dol-eligiendo #iniciativa .dol-tray-btn{box-sizing:border-box;flex:1 1 0;min-width:0;min-height:44px;height:44px;max-height:44px;font-size:11px;line-height:1.05;overflow-wrap:anywhere;overflow:hidden;padding:3px 4px}
