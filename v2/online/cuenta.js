@@ -102,7 +102,6 @@
     pestana: "perfil",   // con sesión: "perfil" | "partidas" (los amigos están en la pestaña principal «Amigos»)
     contAmigos: null,    // contenedor de la pestaña principal «Amigos» (#amigos-cont)
     volver: "",          // "amigos": al iniciar sesión desde «Amigos», se vuelve allí
-    borrar: false,       // ventana de confirmación de «Borrar mi cuenta» abierta
   };
 
   function aviso(txt, tipo) { st.msg = txt || ""; st.msgTipo = tipo || "error"; }
@@ -117,7 +116,7 @@
     const antes = st.sesion && st.sesion.user.id;
     st.sesion = sesion;
     if (!sesion) {
-      st.perfil = null; st.pestana = "perfil"; st.borrar = false;
+      st.perfil = null; st.pestana = "perfil";
       if (window.AmigosOnline) window.AmigosOnline.desmontar();
       if (window.PartidasOnline) window.PartidasOnline.desmontar();
       pintarSiVisible(); return;
@@ -230,41 +229,24 @@ ${volver}`;
     <label for="ol-nombre">Cambiar nombre de agente</label>
     <input id="ol-nombre" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(p.username)}" pattern="[A-Za-z0-9_]{3,20}">
     <span class="cuenta-letra">De 3 a 20 caracteres: letras sin tilde, números y guion bajo (_).</span>
-    ${st.borrar ? "" : htmlMsg()}
+    ${htmlMsg()}
     <div class="cuenta-botones"><button class="btn azul peq" type="submit"${dis()}>${st.ocupado ? "Guardando…" : "Guardar nombre"}</button></div>
   </form>
 </div>
-${st.borrar ? vistaBorrar() : `<div class="cuenta-botones"><button class="btn sec peq" data-ol="borrar-abrir"${dis()}>Borrar mi cuenta</button></div>`}
 ${pies}`;
   }
 
-  // Confirmación de «Borrar mi cuenta»: qué se borra, qué no, y BORRAR + contraseña para activar el botón
-  function vistaBorrar() {
-    return `
-<div class="tarjeta cuenta-peligro" role="dialog" aria-labelledby="ol-borrar-tit">
-  <h3 id="ol-borrar-tit" style="margin:0 0 6px">Borrar tu cuenta online</h3>
-  <p style="margin:0 0 4px"><b>Se borra para siempre:</b></p>
-  <ul><li>tu cuenta y tu nombre de agente</li><li>tus amigos, solicitudes y grupos</li><li>tus monedas, puntos y logros online</li></ul>
-  <p style="margin:0 0 4px"><b>No se borra:</b></p>
-  <ul><li>el juego local y tu perfil en este móvil</li><li>las partidas que ya jugaste: tu rival las sigue viendo, contigo como «Cuenta eliminada»</li></ul>
-  <p class="cuenta-letra">Si tienes una partida online en curso, la pierdes por abandono. Esto no se puede deshacer.</p>
-  <form class="cuenta-form" data-ol-form="borrar" novalidate>
-    <label for="ol-borrar-texto">Escribe ${CONFIRMACION_BORRAR} para confirmar</label>
-    <input id="ol-borrar-texto" autocomplete="off" autocapitalize="characters" spellcheck="false">
-    <label for="ol-borrar-clave">Tu contraseña</label>
-    <input id="ol-borrar-clave" type="password" autocomplete="current-password">
-    ${htmlMsg()}
-    <div class="cuenta-botones">
-      <button class="btn rojo peq" type="submit" id="ol-borrar-si" disabled>${st.ocupado ? "Borrando…" : "Borrar definitivamente"}</button>
-      <button class="btn sec peq" type="button" data-ol="borrar-cancelar"${dis()}>Cancelar</button>
-    </div>
-  </form>
-</div>`;
+  // A request is NOT a deletion confirmation. The public page supplies the email route.
+  function legalCuenta() {
+    return '<div class="tarjeta" aria-label="Privacidad y datos">' +
+      '<div class="cuenta-botones"><a class="btn sec peq" style="text-decoration:none" href="eliminar-cuenta.html">Solicitar eliminaci&oacute;n de cuenta</a>' +
+      '<a class="btn sec peq" style="text-decoration:none" href="privacidad.html">Pol&iacute;tica de privacidad</a></div>' +
+      '<p class="cuenta-letra">Puedes solicitar el borrado por correo, sin contrase&ntilde;a ni identificaci&oacute;n dentro del juego. No se elimina nada al abrir el enlace. Necesitas conexi&oacute;n para enviar la solicitud.</p></div>';
   }
 
   function pintar(cont) {
     st.cont = cont;
-    cont.innerHTML = st.sesion ? vistaPerfil() : st.enviado ? vistaConfirmar() : vistaAcceso();
+    cont.innerHTML = (st.sesion ? vistaPerfil() : st.enviado ? vistaConfirmar() : vistaAcceso()) + legalCuenta();
     const ep = document.getElementById("ol-partidas");
     if (ep && window.PartidasOnline) { window.PartidasOnline.montar(sb, st.sesion.user.id); window.PartidasOnline.pintar(ep); }
   }
@@ -350,29 +332,6 @@ ${pies}`;
     aviso("Nombre guardado.", "ok");
   }
 
-  // Llama a delete_account con la sesión (supabase-js pone el token). Si sale bien, cierra la sesión solo en este
-  // móvil (en el servidor ya no existe) y lo dice; el juego local no se toca.
-  async function borrarCuenta(texto, clave) {
-    const err = validarBorrado(texto, clave);
-    if (err) { aviso(err); return; }
-    const { error } = await sb.functions.invoke("delete_account", { body: { confirmacion: CONFIRMACION_BORRAR, password: clave } });
-    if (error) {
-      const status = error.context && typeof error.context.status === "number" ? error.context.status : 0;
-      aviso(errorBorrado(status)); return;
-    }
-    st.borrar = false;
-    try { await sb.auth.signOut({ scope: "local" }); } catch (e) { /* la sesión ya no vale en el servidor */ }
-    st.modo = "entrar";
-    aviso("Tu cuenta online se ha borrado. El juego local sigue en este móvil.", "ok");
-  }
-
-  // el botón «Borrar definitivamente» solo se activa con BORRAR y la contraseña escritos
-  document.addEventListener("input", e => {
-    if (!e.target || !["ol-borrar-texto", "ol-borrar-clave"].includes(e.target.id)) return;
-    const b = document.getElementById("ol-borrar-si"), v = id => (document.getElementById(id) || {}).value || "";
-    if (b) b.disabled = st.ocupado || !!validarBorrado(v("ol-borrar-texto"), v("ol-borrar-clave"));
-  });
-
   document.addEventListener("submit", e => {
     const f = e.target.closest && e.target.closest("#s-cuenta [data-ol-form]");
     if (!f) return;
@@ -381,7 +340,6 @@ ${pies}`;
     const tipo = f.dataset.olForm;
     // Leer los campos AHORA: ejecutar() vuelve a pintar el formulario (botón «Un momento…») y eso vacía los inputs.
     const correo = v("ol-correo").trim(), clave = v("ol-clave"), clave2 = v("ol-clave2"), nombre = v("ol-nombre");
-    if (tipo === "borrar") { const t = v("ol-borrar-texto"), c = v("ol-borrar-clave"); ejecutar(() => borrarCuenta(t, c)); return; }
     if (tipo !== "nombre") st.correo = correo;
     if (tipo === "registro") ejecutar(() => registrar(correo, clave, clave2));
     else if (tipo === "entrar") ejecutar(() => entrar(correo, clave));
@@ -403,11 +361,6 @@ ${pies}`;
       });
     } else if (que === "salir") {
       ejecutar(async () => { const { error } = await sb.auth.signOut(); if (error) throw error; st.modo = "entrar"; });
-    } else if (que === "borrar-abrir") {
-      st.borrar = true; aviso(""); pintarSiVisible();
-      const t = document.getElementById("ol-borrar-texto"); if (t) t.focus();
-    } else if (que === "borrar-cancelar") {
-      st.borrar = false; aviso(""); pintarSiVisible();
     } else if (que === "recargar") {
       ejecutar(cargarPerfil);
     } else if (que === "pestana") {

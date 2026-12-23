@@ -1,7 +1,7 @@
 // Service worker de Patrullan2: hace la app instalable y la deja abrir sin conexión.
 // Estrategia: la página y los iconos se sirven de la red y se guardan; sin red, se usa lo guardado.
 // Si cambias algo que deba renovarse a la fuerza, sube VERSION.
-const VERSION = "v14.30-online25-reconexion1-fuerzas1-pn3d9-gc1-divisas3-pnciudad4-retrato2-retos2-sobre1-iconos1-logo7-historia1-musica2-simbolos2-moneda1-laurel2-desafio4-cartas-online2-panorama1-detalle2-clic1-zoom1-fichas1-psicos1-armas1-racha1-despliegue1-escalafon1-multiqa1-psicocomodin1-camararonda1-iniciativafija1-racharesultado1-ascenso1";
+const VERSION = "v14.30-online25-reconexion1-fuerzas1-pn3d9-gc1-divisas3-pnciudad4-retrato2-retos2-sobre1-iconos1-logo7-historia1-musica2-simbolos2-moneda1-laurel2-desafio4-cartas-online2-panorama1-detalle2-clic1-zoom1-fichas1-psicos1-armas1-racha1-despliegue1-escalafon1-multiqa1-psicocomodin1-camararonda1-iniciativafija1-racharesultado1-ascenso1-privacidad1";
 const CACHE = "propolis-patrullan2-v2-" + VERSION;
 const BASE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png",
   "./lib/supabase.min.js", "./online/config.js", "./online/cuenta.js", "./online/amigos.js", "./online/partidas.js", "./online/partida.js", "./online/monedero.js", "./juego/cupo.js", "./juego/premio-video.js", "./online/confirmado.html",
@@ -9,7 +9,7 @@ const BASE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.
   "./juego/avatar-datos.js", "./juego/avatar-pm-img.js", "./juego/avatar.js", "./assets/fuerzas/tablero-gc-textura.webp"];
 
 BASE.push("./juego/desafio.js", "./juego/desafio-ui.js", "./juego/desafio.css","./juego/psicotecnicos.js","./data/psicotecnicos/banco.js");
-BASE.push("./juego/desafio-online-ui.js", "./online/liga.js", "./juego/historia-local.js", "./data/fuerzas/guardia_civil/catalogo.json", "./data/fuerzas/policia_nacional/catalogo.json", "./privacidad.html");
+BASE.push("./juego/desafio-online-ui.js", "./online/liga.js", "./juego/historia-local.js", "./data/fuerzas/guardia_civil/catalogo.json", "./data/fuerzas/policia_nacional/catalogo.json", "./privacidad.html", "./eliminar-cuenta.html");
 for(let i=1;i<=8;i++)BASE.push("./assets/cartas/iniciativa/ascenso/ascenso-"+i+".png");
 for(const f of ["PM","GC","PN"])for(let i=1;i<=4;i++)BASE.push("./assets/cartas/psicotecnicos/"+f+"/"+f+"_0"+i+".png");
 // Cartas de Iniciativa: una imagen por bloque y nivel, y una por copia de cada efecto (mismo reparto que Desafio.efectos).
